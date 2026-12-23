@@ -59,7 +59,7 @@ class NatsTransportPlugin(Plugin):
     async def _check_connection(self, _: Mapping[str, object]) -> ControlResult:
         """Connect to JetStream and retain the client for normal plugin cleanup."""
         await self.transport.check_connection()
-        return ControlResult("NATS JetStream connection is established.")
+        return ControlResult(summary="NATS JetStream connection is established.")
 
 
 __all__ = ["NATS_EVENT_TRANSPORT_KEY", "NatsTransportPlugin"]
