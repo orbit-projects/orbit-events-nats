@@ -26,3 +26,32 @@ The current local quality matrix passes on CPython 3.11, 3.12, 3.13, and 3.14: a
 lint and format checks, strict mypy, and wheel/sdist builds pass on each interpreter. The suite uses
 fake NATS clients; no JetStream server, stream retention/replica policy, credentials, or hosted CI was
 exercised.
+
+## Release readiness
+
+Before publishing, align the package version and alpha status in `pyproject.toml`, `CHANGELOG.md`,
+and release notes. Build and inspect the wheel and source distribution, checking that the transport,
+plugin entry points, dependency metadata, license, and typing marker are included. Confirm clean
+installation against supported Orbit Core, Orbit Events, and `nats-py` versions, and ensure the
+declared CPython 3.11–3.14 range matches hosted CI.
+
+Review durable delivery behavior against the README and operations guide. Verify that JetStream
+publish acknowledgements are awaited, subscriptions use durable explicit acknowledgements, handler
+success is acknowledged, and handler failures are negatively acknowledged with bounded redelivery
+before exhaustion terminates the message and reports the failed subscription. Preserve the
+at-least-once boundary: handler retries, restarts, and consumer redelivery can duplicate work, and
+message-ID deduplication depends on the server's configured duplicate window. Do not claim exactly
+once delivery.
+
+For dead-letter changes, check that dead-lettering remains opt-in, operators provision the required
+stream and subjects, original event bytes are retained as documented, and the source is terminated
+only after the JetStream publish acknowledgement. Verify that a failed DLQ publish NAKs the source
+for redelivery. Document duplicate-window behavior without presenting it as an atomic transaction.
+Keep stream retention, replication, storage, consumer policies, authentication, ACLs, and sensitive
+DLQ payload access explicitly operator-owned; the adapter does not create streams.
+
+Separate fake-client results and hosted CI from live JetStream evidence. A provider-backed release
+check should record the NATS server and JetStream configuration, stream retention and duplicate
+window, durable consumer policy, credentials/TLS setup, redelivery and DLQ failure scenarios
+exercised. Fake-client coverage does not establish server behavior, and any unverified broker
+behavior must remain explicit in release notes.
