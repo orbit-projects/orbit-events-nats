@@ -6,7 +6,8 @@ required for the durable publish/consumer behavior in this adapter; Core NATS pu
 used as a persistence substitute.
 
 ```bash
-python -m pip install orbit-core orbit-events orbit-events-nats
+# Run from the Orbit workspace root after checking out these sibling repositories.
+python -m pip install -e ./orbit-core -e ./orbit-events -e ./orbit-events-nats
 ```
 
 ## Provision and configure
