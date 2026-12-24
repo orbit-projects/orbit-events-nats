@@ -30,10 +30,11 @@ exercised.
 ## Release readiness
 
 Before publishing, align the package version and alpha status in `pyproject.toml`, `CHANGELOG.md`,
-and release notes. Build and inspect the wheel and source distribution, checking that the transport,
-plugin entry points, dependency metadata, license, and typing marker are included. Confirm clean
-installation against supported Orbit Core, Orbit Events, and `nats-py` versions, and ensure the
-declared CPython 3.11–3.14 range matches hosted CI.
+and release notes. CI installs each built archive into a separate temporary target without resolving
+dependencies and verifies the import comes from that target. Inspect the wheel and source
+distribution, checking that the transport, plugin entry points, dependency metadata, license, and
+typing marker are included. Confirm clean installation against supported Orbit Core, Orbit Events,
+and `nats-py` versions, and ensure the declared CPython 3.11–3.14 range matches hosted CI.
 
 Review durable delivery behavior against the README and operations guide. Verify that JetStream
 publish acknowledgements are awaited, subscriptions use durable explicit acknowledgements, handler

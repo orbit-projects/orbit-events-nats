@@ -61,3 +61,10 @@ jobs:
         run: python -m mypy
       - name: Build wheel and source distribution
         run: python -m build
+      - name: Install and import built archives
+        run: |
+          python -m pip install --no-deps --target "$RUNNER_TEMP/orbit-events-nats-wheel" dist/*.whl
+          python -m pip install --no-deps --target "$RUNNER_TEMP/orbit-events-nats-sdist" dist/*.tar.gz
+          cd "$RUNNER_TEMP"
+          PYTHONPATH="$RUNNER_TEMP/orbit-events-nats-wheel" python -c 'import os; from pathlib import Path; import orbit_events_nats; assert Path(orbit_events_nats.__file__).resolve().is_relative_to(Path(os.environ["PYTHONPATH"]).resolve())'
+          PYTHONPATH="$RUNNER_TEMP/orbit-events-nats-sdist" python -c 'import os; from pathlib import Path; import orbit_events_nats; assert Path(orbit_events_nats.__file__).resolve().is_relative_to(Path(os.environ["PYTHONPATH"]).resolve())'
