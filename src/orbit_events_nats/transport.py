@@ -254,7 +254,8 @@ class NatsEventTransport(EventTransport):
         subject = self.subject_for(event_name)
         if not callable(handler):
             raise TypeError("NATS event handler must be callable.")
-        durable = f"{self.config.durable_prefix}_{event_name.replace('.', '_').replace('-', '_')}"
+        event_key = event_name.replace(".", "_")
+        durable = f"{self.config.durable_prefix}_{event_key}"
         async with self._state_lock:
             if self._closed:
                 raise NatsTransportError("subscribe")

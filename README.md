@@ -53,7 +53,9 @@ durable explicit-ack push subscriptions; queue-group members share work for each
 ## Delivery behavior and limits
 
 Subjects map to `<subject_prefix>.<event_name>`. Each event subscription gets a durable consumer
-named from `durable_prefix` and the event name. A handler success is acknowledged synchronously; a
+named from `durable_prefix` and the event name. Dots map to underscores; hyphens remain hyphens, so
+distinct event names cannot collapse to the same consumer. A handler success is acknowledged
+synchronously; a
 handler failure is negatively acknowledged with bounded redelivery delay until the configured
 `max_deliver`, after which the message is terminated and the subscription ID is reported in
 `failed_subscriptions`. Dead-lettering is disabled by default. Set
