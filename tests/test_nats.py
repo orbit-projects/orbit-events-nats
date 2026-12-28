@@ -363,6 +363,31 @@ async def test_core_plugin_registers_transport_and_drains_client() -> None:
 
 
 @pytest.mark.asyncio
+async def test_distinct_event_names_get_distinct_durable_consumers() -> None:
+    """Dots and hyphens in valid event names must not collapse to one durable name."""
+    client, connect = client_factory()
+    transport = NatsEventTransport(make_config(), connect_factory=connect)
+
+    await transport.subscribe("orders.created", _ignore_event)
+    first_options = client.js.subscribe_options
+    assert first_options is not None
+    first_durable = first_options["durable"]
+
+    await transport.subscribe("orders-created", _ignore_event)
+    second_options = client.js.subscribe_options
+    assert second_options is not None
+    second_durable = second_options["durable"]
+
+    assert first_durable != second_durable
+    await transport.close()
+
+
+async def _ignore_event(event: Event[Any]) -> None:
+    """Handler for durable-name tests that do not process messages."""
+    del event
+
+
+@pytest.mark.asyncio
 async def test_core_plugin_connection_action_connects_without_publishing() -> None:
     """The CLI check establishes JetStream and leaves lifecycle cleanup with Core."""
     client, connect = client_factory()
