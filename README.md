@@ -69,7 +69,7 @@ data, so limit reader access and select retention deliberately. Delivery is at-l
 should be idempotent. Publish message IDs use the Core event ID, but duplicate suppression depends
 on JetStream's configured duplicate window.
 
-No live NATS server test is claimed; the unit tests use fake client objects.
+The deterministic unit tests use fake NATS clients. An opt-in JetStream publish/consume check is documented in the [development guide](docs/development/README.md); it is not part of the default suite.
 
 ## Documentation
 

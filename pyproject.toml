@@ -30,6 +30,7 @@ packages = ["src/orbit_events_nats"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+markers = ["live: requires an explicitly configured external service"]
 
 [tool.ruff]
 line-length = 100
