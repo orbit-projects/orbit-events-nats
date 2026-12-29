@@ -5,10 +5,7 @@ distribution; Core and the in-process event bus do not gain a NATS client depend
 required for the durable publish/consumer behavior in this adapter; Core NATS pub/sub alone is not
 used as a persistence substitute.
 
-```bash
-# Run from the Orbit workspace root after checking out these sibling repositories.
-python -m pip install -e ./orbit-core -e ./orbit-events -e ./orbit-events-nats
-```
+Install this package together with Orbit Core and Orbit Events from the package sources configured for your application.
 
 ## Provision and configure
 
