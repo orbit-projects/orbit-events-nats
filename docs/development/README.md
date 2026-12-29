@@ -27,6 +27,14 @@ establish JetStream server behavior, stream retention or replica policy, credent
 or hosted CI status. Use hosted workflow results for CI status and record server and stream settings
 when reporting a provider-backed check.
 
+The opt-in live integration at `tests/integration/test_nats_live.py` uses the real `nats-py`
+client and requires `ORBIT_NATS_URL` plus `ORBIT_NATS_STREAM`. The URL must address an isolated
+NATS server, and the named JetStream stream must already capture `orbit.integration.>` subjects.
+Run it explicitly with `pytest -m live tests/integration/test_nats_live.py`; without either variable
+it is skipped. The test creates a uniquely named durable consumer that remains in the stream after
+client shutdown. Use a disposable stream and remove it after the check. Never use a production
+stream.
+
 ## Release readiness
 
 Before publishing, align the package version and alpha status in `pyproject.toml`, `CHANGELOG.md`,
