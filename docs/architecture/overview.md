@@ -7,9 +7,7 @@ distribution; Core and the in-process event bus do not gain a NATS client depend
 required for the durable publish/consumer behavior in this adapter; Core NATS pub/sub alone is not
 used as a persistence substitute.
 
-```bash
-python -m pip install orbit-core orbit-events-nats
-```
+Install this adapter together with Orbit Core from the package sources configured for your application.
 
 ## Declared dependencies
 
@@ -24,12 +22,8 @@ Declared dependencies do not mean that optional providers or services are bundle
 
 ## Implementation layout
 
-Representative implementation files in this checkout:
+Representative implementation files:
 
-- `.tox/wheel-install/orbit_events_nats/__init__.py`
-- `.tox/wheel-install/orbit_events_nats/config.py`
-- `.tox/wheel-install/orbit_events_nats/plugin.py`
-- `.tox/wheel-install/orbit_events_nats/transport.py`
 - `src/orbit_events_nats/__init__.py`
 - `src/orbit_events_nats/config.py`
 - `src/orbit_events_nats/plugin.py`
