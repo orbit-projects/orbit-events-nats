@@ -208,11 +208,16 @@ class NatsEventTransport(EventTransport):
                 except asyncio.CancelledError:
                     raise
                 except Exception:
-                    if self._client is not None:
-                        with suppress(Exception):
-                            await self._client.close()
-                    self._client = None
-                    self._jetstream = None
+                    client = self._client
+                    if client is not None:
+                        try:
+                            await client.close()
+                        except Exception:
+                            # Keep ownership so close() can retry releasing this connection.
+                            pass
+                        else:
+                            self._client = None
+                            self._jetstream = None
                     raise NatsTransportError("connect") from None
             if self._jetstream is None:
                 raise NatsTransportError("connect")
