@@ -1,17 +1,12 @@
-# Orbit Events NATS: security
+# Security
 
-## Package-specific security guidance
+Use TLS for remote NATS connections and keep authentication secrets in a secret manager. The
+configuration stores tokens and username/password values as secret strings and unwraps them only
+when creating the client connection. Grant least-privilege access to the event stream and optional
+dead-letter subjects.
 
-The README does not define separate package-specific security guarantees. Follow the implemented API and provider documentation; do not infer security properties that are not documented and tested.
+Dead-letter records preserve original message bytes. Restrict reader access and configure retention
+for the sensitivity of those payloads. The adapter does not redact application data.
 
-## Credentials and sensitive data
-
-Use least-privilege credentials and a secret manager for provider secrets. Do not commit secrets, tokens, private keys, personal data, request bodies, raw provider errors, or opaque cursors. Enable TLS certificate verification for remote services unless package documentation gives a narrowly scoped local-development exception.
-
-## Vulnerability disclosure
-
-Follow the repository [security policy](../../SECURITY.md). Do not post vulnerability details in public issues. The policy describes private reporting alternatives without claiming that a hosting-platform setting is enabled.
-
-## Limits
-
-This page records source and package documentation, not an independent security audit. Validate the package, its provider SDKs, and its deployment configuration before production use.
+Follow the repository [security policy](../../SECURITY.md) to report vulnerabilities. This guide
+describes the adapter's controls; it is not an independent security audit.

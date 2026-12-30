@@ -491,3 +491,45 @@ async def test_failed_subscription_and_connection_cleanup_are_retried() -> None:
     assert subscription.closed
     assert client.drained
     assert client.closed
+
+
+@pytest.mark.asyncio
+async def test_failed_jetstream_context_cleanup_keeps_client_for_close_retry() -> None:
+    """A client survives failed context creation cleanup so close can release it later."""
+    client = FakeClient()
+    context_calls = 0
+    close_calls = 0
+
+    def fail_jetstream_context() -> FakeJetStream:
+        nonlocal context_calls
+        context_calls += 1
+        raise RuntimeError("private context detail")
+
+    client.jetstream = fail_jetstream_context  # type: ignore[method-assign]
+
+    async def failed_drain() -> None:
+        raise RuntimeError("private drain detail")
+
+    async def close_once() -> None:
+        nonlocal close_calls
+        close_calls += 1
+        if close_calls == 1:
+            raise RuntimeError("private close detail")
+        client.closed = True
+
+    client.close = close_once  # type: ignore[method-assign]
+    client.drain = failed_drain  # type: ignore[method-assign]
+
+    async def connect(**_options: object) -> FakeClient:
+        return client
+
+    transport = NatsEventTransport(make_config(), connect_factory=connect)
+    with pytest.raises(NatsTransportError, match="connect") as failure:
+        await transport.check_connection()
+    assert "private" not in str(failure.value)
+    assert context_calls == 1
+    assert close_calls == 1
+
+    await transport.close()
+    assert close_calls == 2
+    assert client.closed
